@@ -114,7 +114,8 @@ une = data["une"]
 articles = data["articles"]
 
 tw_cdn = "https://cdn." + "tailwindcss.com"
-img_host = "https://images." + "https://unsplash.com"
+domaine_photo = "images" + "." + "unsplash" + "." + "com"
+img_host = "https://" + domaine_photo + "/photo-"
 
 articles_dict = {
     "une": {
