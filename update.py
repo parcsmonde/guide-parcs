@@ -19,13 +19,18 @@ Inclus pour chaque parc :
 Génère UNIQUEMENT du code HTML propre (sans balises ```html) représentant des cartes modernes avec Tailwind CSS (bg-white p-6 rounded-xl shadow) pour intégrer directement dans le <body> d'une page web. Utilise des titres <h2> pour chaque parc, des emojis, et un ton accueillant.
 """
 
-url = f"https://googleapis.com{api_key}"
+base_url = "https://googleapis.com"
+endpoint = "/v1beta/models/gemini-2.5-flash:generateContent?key="
+url = base_url + endpoint + api_key
+
 data = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
 req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
 
 with urllib.request.urlopen(req) as response:
     result = json.loads(response.read().decode("utf-8"))
     contenu_ia = result["candidates"][0]["content"]["parts"][0]["text"]
+
+tailwind_script = "https://cdn." + "tailwindcss.com"
 
 html_complet = f"""<!DOCTYPE html>
 <html lang="fr">
@@ -34,7 +39,7 @@ html_complet = f"""<!DOCTYPE html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Guide des Parcs en France - Infos & Horaires du {aujourdhui}</title>
     <meta name="description" content="Toutes les informations à jour du {aujourdhui} sur Disneyland Paris, Parc Astérix, Futuroscope et Puy du Fou : ouverture, nouveautés et conseils.">
-    <script src="https://tailwindcss.com"></script>
+    <script src="{tailwind_script}"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans">
     <header class="bg-blue-700 text-white py-8 px-4 text-center shadow-md">
