@@ -320,4 +320,4 @@ nav_html + hero_html + main_html + modal_html + footer_html + el("script", "", j
 )
 full_doc = el("!DOCTYPE html", "", "", self_closing=True) + "\n" + el("html", 'lang="fr"', head_html + body_html)
 with open("index.html", "w", encoding="utf-8") as f:
-f.write(full_doc)
+    f.write(full_doc)
