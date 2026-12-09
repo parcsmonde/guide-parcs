@@ -94,10 +94,12 @@ Génère un objet JSON valide (UNIQUEMENT le JSON, sans balises markdown) avec c
 }}
 """
 
-response = client.models.generate_content(
-    model="gemini-3.5-flash-lite",
-    contents=prompt,
-)
+for modele in ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"]:
+    try:
+        response = client.models.generate_content(model=modele, contents=prompt)
+        break
+    except Exception as e:
+        print(f"Modèle {modele} occupé, essai du suivant...")
 
 raw_text = response.text.replace("```json", "").replace("```", "").strip()
 data = json.loads(raw_text)
