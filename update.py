@@ -105,7 +105,7 @@ data = json.loads(raw_text)
 une = data.get("une", {})
 articles = data.get("articles", [])
 
-tw_cdn = "https://" + "https://tailwindcss.com"
+tw_cdn = "https://" + "cdn." + "tailwindcss.com"
 
 articles_dict = {
     "une": {
@@ -398,3 +398,78 @@ hero_html = el("section", 'class="bg-slate-900 text-white border-b-4 border-red-
         )
     )
 )
+main_html = el("main", 'class="max-w-7xl mx-auto px-4 py-12"',
+    el("div", 'class="flex items-end justify-between border-b border-slate-200 pb-4 mb-8"',
+        el("div", "",
+            el("span", 'class="text-xs font-bold text-red-600 uppercase tracking-widest"', "Tour d'horizon mondial") +
+            el("h2", 'class="text-2xl md:text-3xl font-black text-slate-900 mt-1"', "Les dernières infos des grands parcs")
+        ) +
+        el("span", 'class="text-xs text-slate-500 hidden sm:inline"', f"Édition du {aujourdhui}")
+    ) +
+    el("div", 'id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"', cards_html)
+)
+
+modal_html = el("div", 'id="articleModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4"',
+    el("div", 'class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border-t-8 border-red-600"',
+        el("div", 'class="p-6 md:p-10"',
+            el("div", 'class="flex items-center justify-between gap-4 mb-4"',
+                el("div", 'class="flex items-center gap-2"',
+                    el("span", 'id="modalCat" class="bg-red-50 text-red-700 text-xs font-extrabold uppercase px-3 py-1 rounded-md"', "") +
+                    el("span", 'id="modalParc" class="text-xs font-bold text-slate-500 uppercase tracking-wider"', "")
+                ) +
+                el("button", 'onclick="closeArticle()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-red-600 hover:text-white text-slate-600 font-bold transition"', "✕")
+            ) +
+            el("h2", 'id="modalTitle" class="text-2xl md:text-3xl font-black text-slate-900 leading-tight"', "") +
+            el("div", 'id="modalBody" class="mt-6 text-slate-700 leading-relaxed space-y-4 text-base border-t border-slate-100 pt-6"', "") +
+            el("div", 'class="mt-8 pt-4 border-t border-slate-100 flex justify-between items-center"',
+                el("span", 'class="text-xs text-slate-400"', f"Parcs Monde • Édition du {aujourdhui}") +
+                el("button", 'onclick="closeArticle()" class="bg-slate-900 text-white text-sm font-bold px-5 py-2.5 rounded-lg hover:bg-red-600 transition"', "Fermer l'article")
+            )
+        )
+    )
+)
+
+footer_html = el("footer", 'class="bg-slate-950 text-slate-400 py-12 px-4 text-center text-sm mt-12"',
+    el("div", 'class="text-white font-black text-xl mb-2"', "🎢 Parcs " + el("span", 'class="text-red-500"', "Monde")) +
+    el("p", "", f"Webzine éditorial généré et mis à jour automatiquement chaque jour ({aujourdhui}).")
+)
+
+js_code = f"""
+const ARTICLES_DATA = {json.dumps(articles_dict, ensure_ascii=False)};
+function openArticle(id) {{
+  const a = ARTICLES_DATA[id]; if (!a) return;
+  document.getElementById("modalCat").innerText = a.categorie;
+  document.getElementById("modalParc").innerText = a.parc;
+  document.getElementById("modalTitle").innerText = a.titre;
+  document.getElementById("modalBody").innerHTML = a.contenu;
+  document.getElementById("articleModal").classList.remove("hidden");
+}}
+function closeArticle() {{ document.getElementById("articleModal").classList.add("hidden"); }}
+function filterCat(cat) {{
+  document.querySelectorAll(".article-card").forEach(c => {{
+    c.style.display = (cat === "ALL" || c.getAttribute("data-cat") === cat) ? "flex" : "none";
+  }});
+}}
+function searchArticles() {{
+  const q = document.getElementById("searchBox").value.toLowerCase();
+  document.querySelectorAll(".article-card").forEach(c => {{
+    c.style.display = c.innerText.toLowerCase().includes(q) ? "flex" : "none";
+  }});
+}}
+"""
+
+head_html = el("head", "",
+    el("meta", 'charset="UTF-8"', self_closing=True) +
+    el("meta", 'name="viewport" content="width=device-width, initial-scale=1.0"', self_closing=True) +
+    el("title", "", f"Parcs Monde - Le quotidien des parcs d'attractions ({aujourdhui})") +
+    el("script", f'src="{tw_cdn}"', "")
+)
+
+body_html = el("body", 'class="bg-slate-50 text-slate-900 font-sans antialiased"',
+    nav_html + hero_html + main_html + modal_html + footer_html + el("script", "", js_code)
+)
+
+full_doc = el("!DOCTYPE html", "", "", self_closing=True) + "\n" + el("html", 'lang="fr"', head_html + body_html)
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(full_doc)
